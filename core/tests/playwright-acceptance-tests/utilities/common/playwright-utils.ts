@@ -27,6 +27,7 @@ const backgroundBanner = '.oppia-background-image';
 const libraryBanner = '.e2e-test-library-banner';
 
 const toastMessageSelector = '.e2e-test-toast-message';
+const photoUploadErrorSelector = '.e2e-test-upload-error';
 
 const VIEWPORT_WIDTH_BREAKPOINTS = testConstants.ViewportWidthBreakpoints;
 
@@ -808,6 +809,76 @@ export class BaseUser {
       await this.clickOnElementWithSelector(toastMessageSelector);
     }
     await this.expectElementToBeVisible(toastMessageSelector, false);
+  }
+
+  /**
+   * Checks that the toast message matches the expected message, has a dismiss
+   * button, and fades on its own after the given time if it is not dismissed.
+   * @param {string} expectedMessage - The expected toast message.
+   * @param {number} timeoutMilliseconds - The time after which the toast is
+   *     expected to fade.
+   */
+  async expectToastMessageWithDismissButtonToAutoDismiss(
+    expectedMessage: string,
+    timeoutMilliseconds: number
+  ): Promise<void> {
+    await this.page.waitForSelector(toastMessageSelector, {state: 'visible'});
+    const startTimeInMilliseconds = Date.now();
+
+    // The message and the button are read together, so that the toast cannot
+    // fade between the two checks.
+    const {toastMessage, hasDismissButton} = await this.page.$eval(
+      toastMessageSelector,
+      element => ({
+        toastMessage: element.textContent?.trim() || '',
+        hasDismissButton: Boolean(
+          element
+            .closest('.ngx-toastr, .toast')
+            ?.querySelector('button.toast-close-button')
+        ),
+      })
+    );
+    if (toastMessage !== expectedMessage) {
+      throw new Error(
+        `Expected toast message to be "${expectedMessage}", but it was "${toastMessage}".`
+      );
+    }
+    if (!hasDismissButton) {
+      throw new Error(
+        'Expected the toast notification to have a small "X" dismiss button, ' +
+          'but it was not found.'
+      );
+    }
+
+    await this.page.waitForSelector(toastMessageSelector, {
+      state: 'hidden',
+      timeout: timeoutMilliseconds + 5000,
+    });
+    const autoDismissTimeInMilliseconds = Date.now() - startTimeInMilliseconds;
+    // The toast may already have been showing for a moment when it was found,
+    // so it is allowed to fade slightly early.
+    if (autoDismissTimeInMilliseconds < timeoutMilliseconds - 1000) {
+      throw new Error(
+        `Expected the toast notification to auto-fade after ${timeoutMilliseconds} ms, but it lasted ${autoDismissTimeInMilliseconds} ms.`
+      );
+    }
+    showMessage(
+      `Verified that the toast notification auto-fades after ${autoDismissTimeInMilliseconds} ms.`
+    );
+  }
+
+  /**
+   * Checks the error message that appears when an invalid image is uploaded.
+   * @param {string} expectedMessage - The expected error message.
+   */
+  async expectPhotoUploadErrorMessageToBe(
+    expectedMessage: string
+  ): Promise<void> {
+    await this.expectElementToBeVisible(photoUploadErrorSelector);
+    await this.expectElementContentToContain(
+      photoUploadErrorSelector,
+      expectedMessage
+    );
   }
 
   /**

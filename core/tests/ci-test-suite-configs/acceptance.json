@@ -17,8 +17,8 @@
     },
     {
       "name": "logged-out-learner/submit-anonymous-feedback-or-a-report-a-lesson-issue",
-      "module": "core/tests/puppeteer-acceptance-tests/specs/logged-out-learner/submit-anonymous-feedback-or-a-report-a-lesson-issue.spec.ts",
-      "framework": "puppeteer"
+      "module": "core/tests/playwright-acceptance-tests/specs/logged-out-learner/submit-anonymous-feedback-or-a-report-a-lesson-issue.spec.ts",
+      "framework": "playwright"
     },
     {
       "name": "logged-out-learner/submit-a-platform-defect-report-from-a-non-lesson-page",

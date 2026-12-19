@@ -19,6 +19,7 @@
  * L0.15. Submit anonymous feedback or a report a lesson issue
  */
 
+import {test} from '@playwright/test';
 import {UserFactory} from '../../utilities/common/user-factory';
 import testConstants, {FILEPATHS} from '../../utilities/common/test-constants';
 import {LoggedOutUser} from '../../utilities/user/logged-out-user';
@@ -30,21 +31,25 @@ const ROLES = testConstants.Roles;
 const formErrorSelector = '.e2e-test-form-error';
 const activeModalBackdropSelector = '.modal-backdrop, ngb-modal-window, .modal';
 
-describe('Logged-Out User', function () {
+test.describe.configure({mode: 'serial'});
+
+test.describe('Logged-Out User', function () {
   let loggedOutLearner: LoggedOutUser;
   let releaseCoordinator: ReleaseCoordinator;
   let curriculumAdmin: ExplorationEditor;
   let expId: string;
 
-  beforeAll(async function () {
+  test.beforeAll(async function ({browser}) {
     curriculumAdmin = await UserFactory.createNewUser(
       'curriculumAdm',
       'curriculumAdmin@example.com',
+      browser,
       [ROLES.CURRICULUM_ADMIN]
     );
     releaseCoordinator = await UserFactory.createNewUser(
       'releaseCoordinator',
       'releaseCoordinator@example.com',
+      browser,
       [ROLES.RELEASE_COORDINATOR]
     );
     await releaseCoordinator.enableFeatureFlag('web_feedback_modal_enabled');
@@ -58,10 +63,10 @@ describe('Logged-Out User', function () {
     );
     await UserFactory.closeBrowserForUser(curriculumAdmin);
 
-    loggedOutLearner = await UserFactory.createLoggedOutUser();
-  }, 350000);
+    loggedOutLearner = await UserFactory.createLoggedOutUser(browser);
+  });
 
-  it('should submit anonymous feedback or report a lesson issue.', async () => {
+  test('should submit anonymous feedback or report a lesson issue.', async () => {
     // Navigating to a lesson page and clicking on the "Report an Issue" flag icon in the options sidebar.
     await loggedOutLearner.playLesson(expId);
     await loggedOutLearner.toggleOptionsSidebar();
@@ -98,10 +103,7 @@ describe('Logged-Out User', function () {
       false
     );
     // In the screenshot, only one chip is selected.
-    await loggedOutLearner.expectScreenshotToMatch(
-      'reportALessonModal',
-      __dirname
-    );
+    await loggedOutLearner.expectScreenshotToMatch('reportALessonModal');
 
     // Should not be able to submit "Report an Issue" feedback while the text area description is completely blank.
     await loggedOutLearner.scrollToCaptchaContainer();
@@ -146,7 +148,7 @@ describe('Logged-Out User', function () {
       'This file is not recognized as an image'
     );
 
-    // Should clear the screenshoterror by dropping a valid screenshot image into the box.
+    // Should clear the screenshot error by dropping a valid screenshot image into the box.
     await loggedOutLearner.addFeedbackScreenshot(testConstants.data.oppiaPage);
     await loggedOutLearner.expectFeedbackScreenshotPreviewToBePresent(true);
 
@@ -154,8 +156,7 @@ describe('Logged-Out User', function () {
     await loggedOutLearner.waitForTurnstileTokenIfPresent();
     // In the screenshot, it is seen that all error messages are cleared.
     await loggedOutLearner.expectScreenshotToMatch(
-      'reportAnIssueModalAfterDroppingValidScreenshot',
-      __dirname
+      'reportAnIssueModalAfterDroppingValidScreenshot'
     );
     await loggedOutLearner.clickButtonInModal(
       'Report an Issue',
@@ -163,8 +164,7 @@ describe('Logged-Out User', function () {
       true
     );
     await loggedOutLearner.expectScreenshotToMatch(
-      'reportAnIssueModalAfterClickingCancelButton',
-      __dirname
+      'reportAnIssueModalAfterClickingCancelButton'
     );
 
     await loggedOutLearner.clickReportLessonButton(false);
@@ -174,8 +174,7 @@ describe('Logged-Out User', function () {
     await loggedOutLearner.waitForTurnstileTokenIfPresent();
 
     await loggedOutLearner.expectScreenshotToMatch(
-      'reportALessonModalAfterEnteringFeedback',
-      __dirname
+      'reportALessonModalAfterEnteringFeedback'
     );
     await loggedOutLearner.clickButtonInModal('Report an Issue', 'confirm');
     // The underlying lesson player returns to full opacity immediately,
@@ -197,10 +196,7 @@ describe('Logged-Out User', function () {
     await loggedOutLearner.expectFeedbackModalSubHeaderToBe(
       'Create a free profile to send direct recommendations, track creator responses and save your checkpoint milestones permanently!'
     );
-    await loggedOutLearner.expectScreenshotToMatch(
-      'sendALessonFeedbackModal',
-      __dirname
-    );
+    await loggedOutLearner.expectScreenshotToMatch('sendALessonFeedbackModal');
 
     await loggedOutLearner.clickButtonInModal(
       'Want to chat with our Lessons Team?',
@@ -209,8 +205,7 @@ describe('Logged-Out User', function () {
     showMessage('Clicked on "Continue as Guest" button.');
 
     await loggedOutLearner.expectScreenshotToMatch(
-      'sendALessonFeedbackModalAfterClickingContinueAsGuest',
-      __dirname
+      'sendALessonFeedbackModalAfterClickingContinueAsGuest'
     );
 
     await loggedOutLearner.clickLessonFeedbackButton(false);
@@ -224,11 +219,10 @@ describe('Logged-Out User', function () {
     await loggedOutLearner.expectToBeOnLoginPage();
     showMessage('On login page.');
     await loggedOutLearner.expectScreenshotToMatch(
-      'sendALessonFeedbackModalAfterClickingSignUpOrLogin',
-      __dirname
+      'sendALessonFeedbackModalAfterClickingSignUpOrLogin'
     );
 
-    await loggedOutLearner.goThoroughSignUpProcess(
+    await loggedOutLearner.goThroughSignUpProcess(
       'learner@example.com',
       'learner'
     );
@@ -247,12 +241,11 @@ describe('Logged-Out User', function () {
       'Thank you! Your feedback has been sent to the lesson team.'
     );
     await loggedOutLearner.expectScreenshotToMatch(
-      'sendALessonFeedbackModalAfterSubmittingFeedback',
-      __dirname
+      'sendALessonFeedbackModalAfterSubmittingFeedback'
     );
   });
 
-  afterAll(async function () {
+  test.afterAll(async function () {
     await UserFactory.closeAllBrowsers();
   });
 });

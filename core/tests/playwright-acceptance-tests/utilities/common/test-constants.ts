@@ -171,6 +171,7 @@ export default {
       '../../data/classroom-banner.png'
     ),
     profilePicture: path.resolve(__dirname, '../../data/profile-picture.svg'),
+    oppiaPage: path.resolve(__dirname, '../../data/oppia-page.png'),
     IntroContentVoiceoverInHindi: path.resolve(
       __dirname,
       '../../data/intro-content-hi.mp3'
@@ -292,6 +293,7 @@ export const FILEPATHS = {
     __dirname,
     '../../data/profile-pictures/profile-1920.png'
   ),
+  SAMPLE_TEST_PDF: path.resolve(__dirname, '../../data/sample_test.pdf'),
   BANNER_BMP: path.resolve(__dirname, '../../data/banners/banner.bmp'),
   BANNER_GIF: path.resolve(__dirname, '../../data/banners/banner.gif'),
   BANNER_JPG: path.resolve(__dirname, '../../data/banners/banner.jpg'),
